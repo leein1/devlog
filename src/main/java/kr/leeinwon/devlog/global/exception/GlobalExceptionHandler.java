@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -57,6 +59,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<CustomErrorResponse> handleConflict(ConflictException e){
         return respond(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<CustomErrorResponse> handleAuthentication(AuthenticationException e){
+
+        return respond(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다");
+    }
+
+    @ExceptionHandler(InternalAuthenticationServiceException.class)
+    public ResponseEntity<CustomErrorResponse> handleInternalAuthentication(InternalAuthenticationServiceException e){
+        log.error("로그인 중 서버 오류", e);
+        return respond(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다");
     }
 
     // 요청 형식 오류. Spring이 던짐. 상태랑 문구'만' 내가 직접 정한거
