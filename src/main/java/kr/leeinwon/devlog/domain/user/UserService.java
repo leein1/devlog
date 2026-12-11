@@ -2,6 +2,7 @@ package kr.leeinwon.devlog.domain.user;
 
 
 import kr.leeinwon.devlog.global.exception.ConflictException;
+import kr.leeinwon.devlog.security.JwtProvider;
 import kr.leeinwon.devlog.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,6 +20,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final JwtProvider jwtProvider;
 
 
 
@@ -41,7 +43,8 @@ public class UserService {
                 new UsernamePasswordAuthenticationToken(loginRequest.getEmail(),loginRequest.getPassword())
         );
         UserPrincipal up = (UserPrincipal) a.getPrincipal();
+        String accessToken = jwtProvider.createAccessToken(up);
 
-        return new LoginResponse(up);
+        return new LoginResponse(accessToken);
     }
 }
