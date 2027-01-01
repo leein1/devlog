@@ -1,5 +1,6 @@
 package kr.leeinwon.devlog.security;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -12,10 +13,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class CustomSecurityConfig {
+
 
     @Bean
     public AuthenticationManager authenticationManager(CustomUserDetailsService uds, PasswordEncoder encoder){
@@ -25,11 +29,12 @@ public class CustomSecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain chain(HttpSecurity http, JwtProvider jwtProvider) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // 인프라
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // 프리플라이트
